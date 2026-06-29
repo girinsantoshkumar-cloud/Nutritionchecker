@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Paradox — Food Health Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16231C;
+  --paper:#F7F5EF;
+  --paper2:#EFEBDF;
+  --teal:#3D6B5C;
+  --teal-dk:#27463B;
+  --teal-lt:#E3EBE6;
+  --amber:#C17A2E;
+  --amber-lt:#F6E8D5;
+  --clay:#A8432F;
+  --clay-lt:#F3DFD8;
+  --green:#4C7A3D;
+  --green-lt:#E4EEDE;
+  --hairline:#D8D3C5;
+  --hairline-strong:#B9B2A0;
+  --muted:#6B6657;
+  font-size:16px;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+.serif{font-family:'Source Serif 4',serif;}
+
+/* ===== Layout shell ===== */
+.shell{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+.masthead{
+  border-bottom:2px solid var(--ink);
+  padding:28px 0 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:24px;
+  flex-wrap:wrap;
+}
+.masthead-title{font-family:'Source Serif 4',serif;font-weight:700;font-size:30px;letter-spacing:-0.01em;margin:0;}
+.masthead-sub{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px;}
+.masthead-meta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);text-align:right;line-height:1.7;}
+.masthead-meta b{color:var(--ink);}
+
+/* ===== Layer rail ===== */
+.layout{display:grid;grid-template-columns:200px 1fr;gap:36px;margin-top:8px;}
+.rail{position:sticky;top:24px;align-self:start;padding-top:30px;}
+.rail-item{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:10px 0;border-top:1px solid var(--hairline);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+  transition:color .25s;
+}
+.rail-item:first-child{border-top:none;}
+.rail-item .num{min-width:18px;}
+.rail-item.active{color:var(--ink);font-weight:600;}
+.rail-item.active .num{color:var(--teal);}
+.rail-item.done .num::after{content:" ✓";color:var(--green);}
+
+/* ===== Main column ===== */
+.main{padding-top:30px;min-width:0;}
+.section{
+  padding:34px 0;border-top:1px solid var(--hairline);
+  scroll-margin-top:20px;
+}
+.section:first-child{border-top:none;padding-top:0;}
+.section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:18px;}
+.section-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);}
+.section-title{font-family:'Source Serif 4',serif;font-weight:600;font-size:21px;margin:0;}
+
+/* ===== Cards / panels ===== */
+.panel{
+  border:1px solid var(--hairline-strong);
+  border-radius:3px;
+  background:#fff;
+  padding:20px 22px;
+}
+.panel + .panel{margin-top:14px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:1fr;}.layout{grid-template-columns:1fr;}.rail{display:none;}}
+
+/* ===== Buttons / inputs ===== */
+button{font-family:'Inter',sans-serif;cursor:pointer;}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 18px;border-radius:3px;border:1.5px solid var(--ink);
+  background:var(--ink);color:var(--paper);
+  font-size:13.5px;font-weight:600;letter-spacing:.01em;
+  transition:transform .12s, opacity .2s;
+}
+.btn:hover{opacity:.88;}
+.btn:active{transform:scale(0.98);}
+.btn.outline{background:transparent;color:var(--ink);}
+.btn.outline:hover{background:var(--paper2);}
+.btn.teal{border-color:var(--teal);background:var(--teal);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+input[type=text], input[type=number], select, textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--hairline-strong);
+  border-radius:3px;background:#fff;font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);
+}
+input:focus, select:focus, textarea:focus{outline:2px solid var(--teal);outline-offset:1px;}
+label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px;}
+.field{margin-bottom:14px;}
+.checkrow{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{
+  border:1px solid var(--hairline-strong);border-radius:20px;padding:7px 14px;font-size:13px;
+  background:#fff;color:var(--ink);user-select:none;transition:.15s;
+}
+.chip.selected{background:var(--teal);color:#fff;border-color:var(--teal);}
+
+/* ===== tabs for input mode ===== */
+.tabbar{display:flex;gap:0;border-bottom:1.5px solid var(--ink);margin-bottom:20px;}
+.tab{
+  padding:10px 18px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.03em;
+  color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1.5px;cursor:pointer;
+}
+.tab.active{color:var(--ink);border-bottom-color:var(--teal);font-weight:600;}
+
+/* ===== capture box ===== */
+.capture-box{
+  border:1.5px dashed var(--hairline-strong);border-radius:4px;
+  padding:26px;text-align:center;background:var(--paper2);
+}
+.capture-box.has-image{padding:0;border-style:solid;overflow:hidden;}
+.capture-box img{display:block;width:100%;max-height:320px;object-fit:contain;background:#000;}
+.capture-icon{font-size:28px;color:var(--muted);margin-bottom:8px;}
+
+/* ===== process trace ===== */
+.trace{font-family:'IBM Plex Mono',monospace;font-size:12.5px;}
+.trace-line{display:flex;gap:10px;padding:5px 0;color:var(--muted);align-items:baseline;}
+.trace-line .dot{width:6px;height:6px;border-radius:50%;background:var(--hairline-strong);flex-shrink:0;margin-top:5px;}
+.trace-line.live{color:var(--ink);}
+.trace-line.live .dot{background:var(--teal);box-shadow:0 0 0 3px var(--teal-lt);}
+.trace-line.done .dot{background:var(--green);}
+.trace-line.done{color:var(--ink);}
+
+/* ===== badges ===== */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600;font-family:'IBM Plex Mono',monospace;}
+.badge.teal{background:var(--teal-lt);color:var(--teal-dk);}
+.badge.amber{background:var(--amber-lt);color:#7A4D1B;}
+.badge.clay{background:var(--clay-lt);color:#7A2D1D;}
+.badge.green{background:var(--green-lt);color:#2F4D27;}
+
+/* ===== Nutri-Score gauge ===== */
+.nutriscore-row{display:flex;gap:6px;margin:14px 0 10px;}
+.ns-letter{
+  flex:1;text-align:center;padding:14px 0;font-family:'Source Serif 4',serif;font-weight:700;font-size:22px;
+  border-radius:4px;border:2px solid transparent;color:#fff;opacity:.35;position:relative;
+}
+.ns-letter.current{opacity:1;transform:scale(1.08);border-color:var(--ink);}
+.ns-A{background:#2F7A3D;} .ns-B{background:#7AA83A;} .ns-C{background:#D8A92C;} .ns-D{background:#D87B2C;} .ns-E{background:#C03D2C;}
+
+/* ===== NOVA chips ===== */
+.nova-row{display:flex;gap:10px;}
+.nova-card{flex:1;border:1.5px solid var(--hairline-strong);border-radius:4px;padding:14px;text-align:center;opacity:.4;}
+.nova-card.current{opacity:1;border-color:var(--ink);background:var(--paper2);}
+.nova-card .n-icon{font-size:20px;margin-bottom:6px;}
+.nova-card .n-label{font-size:11.5px;font-weight:600;}
+
+/* ===== risk rows ===== */
+.risk-row{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--hairline);align-items:flex-start;}
+.risk-row:first-child{border-top:none;}
+.risk-level{
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  padding:3px 9px;border-radius:3px;flex-shrink:0;margin-top:1px;
+}
+.risk-level.high{background:var(--clay-lt);color:#7A2D1D;}
+.risk-level.moderate{background:var(--amber-lt);color:#7A4D1B;}
+.risk-level.low{background:var(--teal-lt);color:var(--teal-dk);}
+.risk-text{font-size:13.5px;flex:1;}
+.risk-source{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);margin-top:3px;}
+
+/* ===== recommendation banner ===== */
+.rec-banner{
+  display:flex;align-items:center;gap:16px;padding:20px 22px;border-radius:4px;border:1.5px solid;
+}
+.rec-banner.safe{background:var(--green-lt);border-color:var(--green);}
+.rec-banner.occasional{background:var(--amber-lt);border-color:var(--amber);}
+.rec-banner.limit{background:var(--amber-lt);border-color:#B5651D;}
+.rec-banner.avoid{background:var(--clay-lt);border-color:var(--clay);}
+.rec-icon{font-size:28px;}
+.rec-label{font-family:'Source Serif 4',serif;font-weight:700;font-size:19px;margin:0;}
+.rec-sub{font-size:13px;color:var(--muted);margin:2px 0 0;}
+
+/* ===== AI agent text ===== */
+.agent-box{
+  background:var(--ink);color:var(--paper);border-radius:4px;padding:22px 24px;
+}
+.agent-box .agent-tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#9CB8A9;margin-bottom:10px;display:block;}
+.agent-box p{font-family:'Source Serif 4',serif;font-size:15.5px;line-height:1.7;margin:0 0 12px;}
+.agent-box p:last-child{margin-bottom:0;}
+
+/* ===== nutrient table ===== */
+table.nutri-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+table.nutri-table td{padding:9px 4px;border-top:1px solid var(--hairline);}
+table.nutri-table td:last-child{text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:600;}
+table.nutri-table tr:first-child td{border-top:none;}
+
+/* ===== utility ===== */
+.muted{color:var(--muted);}
+.small{font-size:12.5px;}
+.spinner{
+  width:14px;height:14px;border:2px solid var(--hairline-strong);border-top-color:var(--teal);
+  border-radius:50%;display:inline-block;animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.hidden{display:none !important;}
+.error-box{background:var(--clay-lt);border:1px solid var(--clay);color:#7A2D1D;border-radius:4px;padding:14px 16px;font-size:13.5px;}
+.divider-label{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 10px;}
+.fade-in{animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.legend-strip{display:flex;gap:18px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);flex-wrap:wrap;margin-top:8px;}
+.icn{display:inline-flex;width:1em;text-align:center;}
+.footer-stack{
+  border-top:2px solid var(--ink);margin-top:50px;padding-top:18px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <div class="masthead">
+    <div>
+      <p class="masthead-title">Project Paradox</p>
+      <p class="masthead-sub">Food health analysis system — full architecture</p>
+    </div>
+    <div class="masthead-meta">
+      Session <b id="session-id">PX-000000</b><br>
+      Layers active <b id="layers-active">0 / 8</b>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- LAYER RAIL -->
+    <div class="rail mono" id="rail">
+      <div class="rail-item active" data-layer="1"><span class="num">1</span><span>Input layer</span></div>
+      <div class="rail-item" data-layer="2"><span class="num">2</span><span>Data normalization</span></div>
+      <div class="rail-item" data-layer="3"><span class="num">3</span><span>Nutrition estimation</span></div>
+      <div class="rail-item" data-layer="4"><span class="num">4</span><span>Health scoring</span></div>
+      <div class="rail-item" data-layer="5"><span class="num">5</span><span>Health analysis</span></div>
+      <div class="rail-item" data-layer="6"><span class="num">6</span><span>AI reasoning</span></div>
+      <div class="rail-item" data-layer="7"><span class="num">7</span><span>Recommendation</span></div>
+      <div class="rail-item" data-layer="8"><span class="num">8</span><span>Output dashboard</span></div>
+    </div>
+
+    <!-- MAIN COLUMN -->
+    <div class="main" id="main">
+
+      <!-- ============ LAYER 1 + 5 INPUT: profile + capture ============ -->
+      <div class="section" id="sec-1" data-layer="1">
+        <div class="section-head">
+          <span class="section-eyebrow">01 — Input layer</span>
+          <h2 class="section-title">Tell us about you, then scan a product or a meal</h2>
+        </div>
+
+        <div class="panel" id="profile-panel">
+          <div class="divider-label">User profile</div>
+          <div class="grid3">
+            <div class="field">
+              <label for="p-age">Age</label>
+              <input type="number" id="p-age" min="1" max="120">
+            </div>
+            <div class="field">
+              <label for="p-gender">Gender</label>
+              <select id="p-gender">
+                <option value="unspecified">Prefer not to say</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="p-diet">Dietary preference</label>
+              <select id="p-diet">
+                <option value="none">Non-vegetarian</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="eggetarian">Eggetarian</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Medical conditions</label>
+            <div class="checkrow" id="conditions-row">
+              <div class="chip" data-val="diabetes">Diabetes</div>
+              <div class="chip" data-val="hypertension">Hypertension</div>
+              <div class="chip" data-val="heart">Heart disease</div>
+              <div class="chip" data-val="ckd">Chronic kidney disease</div>
+              <div class="chip" data-val="thyroid">Thyroid disorder</div>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="p-allergies">Allergies / intolerances <span style="font-weight:400;text-transform:none;">(comma separated — e.g. peanut, gluten, milk)</span></label>
+            <input type="text" id="p-allergies" placeholder="e.g. peanut, milk">
+          </div>
+        </div>
+
+        <div class="divider-label">Scan input</div>
+        <div class="tabbar">
+          <div class="tab active" data-mode="packaged">A — Packaged product</div>
+          <div class="tab" data-mode="dish">B — Food image / dish</div>
+        </div>
+
+        <!-- Packaged product input -->
+        <div id="mode-packaged">
+          <div class="grid2">
+            <div>
+              <label for="barcode-input">Barcode number</label>
+              <input type="text" id="barcode-input" placeholder="e.g. 8901058851925" class="mono">
+              <p class="small muted" style="margin-top:8px;">Try a sample: <a href="#" class="sample-barcode" data-code="8901058851925">Maggi noodles</a>, <a href="#" class="sample-barcode" data-code="8901030865447">Lay's chips</a>, <a href="#" class="sample-barcode" data-code="8901725133817">Amul curd</a></p>
+            </div>
+            <div>
+              <label>Or upload a packaging photo</label>
+              <div class="capture-box" id="pkg-capture-box">
+                <div class="capture-icon">⌖</div>
+                <p class="small muted" style="margin:0;">Click to upload a photo of the barcode or label</p>
+              </div>
+              <input type="file" id="pkg-file" accept="image/*" class="hidden">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn teal" id="btn-scan-packaged">Scan packaged product</button>
+          </div>
+        </div>
+
+        <!-- Dish / meal input -->
+        <div id="mode-dish" class="hidden">
+          <label>Upload a photo of your meal</label>
+          <div class="capture-box" id="dish-capture-box">
+            <div class="capture-icon">◎</div>
+            <p class="small muted" style="margin:0;">Click to upload a photo of your food or dish</p>
+          </div>
+          <input type="file" id="dish-file" accept="image/*" class="hidden">
+          <p class="small muted" style="margin-top:8px;">No camera? Try a sample: <a href="#" class="sample-dish" data-dish="masala dosa">Masala dosa</a>, <a href="#" class="sample-dish" data-dish="chicken biryani">Chicken biryani</a>, <a href="#" class="sample-dish" data-dish="cheeseburger and fries">Cheeseburger & fries</a></p>
+          <div class="btn-row">
+            <button class="btn teal" id="btn-scan-dish">Analyze meal photo</button>
+          </div>
+        </div>
+
+        <div id="input-error" class="hidden" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- ============ PROCESS TRACE (layers 2-7 run here) ============ -->
+      <div class="section hidden" id="sec-trace" data-layer="trace">
+        <div class="section-head">
+          <span class="section-eyebrow">Processing</span>
+          <h2 class="section-title">Running the pipeline</h2>
+        </div>
+        <div class="panel">
+          <div class="trace" id="trace-log"></div>
+        </div>
+      </div>
+
+      <!-- ============ RESULTS (layers 2 through 8) ============ -->
+      <div id="results" class="hidden"></div>
+
+    </div>
+  </div>
+
+ <!-- <div class="footer-stack">
+    <span>Stack: React/Next.js · FastAPI · Amazon Nova / Qwen2.5-VL · PaddleOCR · PostgreSQL/MongoDB · Docker + AWS</span>
+    <span id="db-status">Database: local fallback</span>
+  </div>-->
+
+</div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="dashboard.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
